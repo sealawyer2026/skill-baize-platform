@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baize.ai/schemas/memory/v1",
+  "title": "白泽平台记忆系统数据模型",
+  "description": "用于存储用户上下文、历史摘要和离散事实的完整记忆结构",
+  "type": "object",
+  "required": ["version", "lastUpdated", "user", "facts"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "记忆数据格式版本",
+      "default": "1.0"
+    },
+    "lastUpdated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "最后更新时间（ISO 8601 UTC格式）"
+    },
+    "user": {
+      "type": "object",
+      "description": "用户上下文信息",
+      "required": ["workContext", "personalContext", "topOfMind"],
+      "properties": {
+        "workContext": {
+          "type": "object",
+          "description": "工作上下文：职业角色、主要项目、技术栈等",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "工作摘要，建议2-3句话，包含职位、公司、主要项目、技术栈",
+              "maxLength": 500
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "更新时间"
+            }
+          }
+        },
+        "personalContext": {
+          "type": "object",
+          "description": "个人上下文：语言能力、沟通偏好、个人兴趣",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "个人摘要，建议1-2句话，包含语言、性格、工作风格",
+              "maxLength": 300
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "更新时间"
+            }
+          }
+        },
+        "topOfMind": {
+          "type": "object",
+          "description": "当前关注：多个并行的重点和优先级",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "当前关注摘要，建议3-5句话，包含主要工作、并行探索、学习方向",
+              "maxLength": 800
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "更新时间"
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "description": "历史摘要（可选，用于时间维度分层）",
+      "properties": {
+        "recentMonths": {
+          "type": "object",
+          "description": "近期历史（1-3个月）",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "近期活动详细总结，4-6句话或1-2段落",
+              "maxLength": 1000
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "earlierContext": {
+          "type": "object",
+          "description": "早期历史（3-12个月）",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "重要历史模式，3-5句话",
+              "maxLength": 800
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "longTermBackground": {
+          "type": "object",
+          "description": "长期背景（基础信息）",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "持久背景，2-4句话",
+              "maxLength": 600
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "description": "离散事实列表",
+      "items": {
+        "$ref": "#/$defs/fact"
+      }
+    }
+  },
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "description": "单个离散事实",
+      "required": ["id", "content", "category", "confidence", "createdAt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "事实唯一标识（格式：fact_xxxxxxxx）",
+          "pattern": "^fact_[a-f0-9]{8}$"
+        },
+        "content": {
+          "type": "string",
+          "description": "事实内容，应具体、可量化",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "事实分类",
+          "enum": ["preference", "knowledge", "context", "behavior", "goal", "correction"]
+        },
+        "confidence": {
+          "type": "number",
+          "description": "置信度（0.0-1.0）",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "创建时间"
+        },
+        "source": {
+          "type": "string",
+          "description": "来源（对话ID或其他标识）"
+        },
+        "sourceError": {
+          "type": "string",
+          "description": "仅用于correction类型，记录之前犯的错误",
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}
